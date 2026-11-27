@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parque App - Acceso y Registro | Popayán</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .bg-parque-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+        
+        <div class="md:w-5/12 bg-parque-gradient text-white p-8 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-blue-500/30 border border-blue-400/40 rounded-xl flex items-center justify-center text-2xl font-bold shadow-inner">
+                        <i class="fa-solid fa-square-parking text-blue-200"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">Parque App</h1>
+                        <p class="text-xs text-blue-200 uppercase tracking-wider">Popayán • Colombia</p>
+                    </div>
+                </div>
+                <h2 class="text-xl font-semibold mb-3 leading-snug">Estacionamiento inteligente en tiempo real.</h2>
+                <p class="text-sm text-blue-100/80 leading-relaxed">
+                    Encuentra cupos disponibles cerca del Parque Caldas, compara tarifas en COP y reserva tu espacio con código QR sin dar vueltas.
+                </p>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-blue-400/20 text-xs text-blue-200 space-y-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                    <span>Conexión directa con MySQL</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-blue-300"></i>
+                    <span>Gestión para Conductores y Administradores</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:w-7/12 p-8">
+            <div class="flex border-b border-slate-200 mb-6">
+                <button id="tab-login" onclick="switchTab('login')" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">
+                    Iniciar Sesión
+                </button>
+                <button id="tab-registro" onclick="switchTab('registro')" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <div id="alert-box" class="hidden mb-4 p-3 rounded-lg text-sm font-medium"></div>
+
+            <!-- LOGIN -->
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Tipo de Perfil</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="login_rol" value="CLIENTE" class="peer sr-only" checked>
+                            <div class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                                <i class="fa-solid fa-car block text-lg mb-1"></i>
+                                <span class="text-xs font-semibold">Conductor</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="login_rol" value="ADMIN_PARQUEADERO" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                                <i class="fa-solid fa-building-shield block text-lg mb-1"></i>
+                                <span class="text-xs font-semibold">Administrador</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Correo Electrónico</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="email" id="login-correo" required placeholder="ejemplo@parqueapp.com"
+                            class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Contraseña</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-login"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>Ingresar a Parque App</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- REGISTRO -->
+            <form id="form-registro" class="space-y-3.5 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Rol a Registrar</label>
+                    <select id="reg-rol" onchange="toggleRoleFields()"
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                        <option value="CLIENTE">Usuario / Conductor</option>
+                        <option value="ADMIN_PARQUEADERO">Administrador de Parqueadero</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nombre Completo</label>
+                        <input type="text" id="reg-nombre" required placeholder="Juan Pérez"
+                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Teléfono</label>
+                        <input type="tel" id="reg-telefono" required placeholder="3101234567"
+                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Correo Electrónico</label>
+                        <input type="email" id="reg-correo" required placeholder="correo@ejemplo.com"
+                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Contraseña</label>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres"
+                            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Campos Vehículo -->
+                <div id="vehiculo-fields" class="p-3.5 bg-blue-50/70 border border-blue-100 rounded-xl space-y-2.5">
+                    <p class="text-xs font-bold text-blue-800 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-car-side"></i> Datos de tu Vehículo Principal
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Placa</label>
+                            <input type="text" id="reg-placa" placeholder="ABC-123"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tipo</label>
+                            <select id="reg-tipo"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                                <option value="AUTOMOVIL">Automóvil</option>
+                                <option value="MOTOCICLETA">Motocicleta</option>
+                                <option value="BICICLETA">Bicicleta</option>
+                                <option value="VEHICULO_ELECTRICO">Eléctrico</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Marca / Modelo</label>
+                        <input type="text" id="reg-marca" placeholder="Ej: Chevrolet Spark GT Gris"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Campos Parqueadero (para Admin) -->
+                <div id="parqueadero-fields" class="hidden p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl space-y-2.5">
+                    <p class="text-xs font-bold text-indigo-800 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-square-parking"></i> Datos de tu Parqueadero
+                    </p>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre del Establecimiento</label>
+                        <input type="text" id="reg-parq-nombre" placeholder="Ej: Parqueadero San Francisco"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dirección en Popayán</label>
+                        <input type="text" id="reg-parq-dir" placeholder="Ej: Calle 4 # 7-15, Centro"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-registro"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-md transition">
+                    Registrarme en MySQL
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-registro');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-registro');
+            hideAlert();
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
+                tabReg.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
+                tabLogin.className = 'flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+            }
+        }
+
+        function toggleRoleFields() {
+            const rol = document.getElementById('reg-rol').value;
+            document.getElementById('vehiculo-fields').style.display = rol === 'CLIENTE' ? 'block' : 'none';
+            document.getElementById('parqueadero-fields').style.display = rol === 'ADMIN_PARQUEADERO' ? 'block' : 'none';
+        }
+
+        function showAlert(msg, isError = false) {
+            const box = document.getElementById('alert-box');
+            box.textContent = msg;
+            box.className = `mb-4 p-3 rounded-lg text-sm font-medium ${
+                isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            }`;
+            box.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-box').classList.add('hidden');
+        }
+
+        document.getElementById('form-registro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-registro');
+            btn.disabled = true;
+            btn.textContent = 'Guardando en base de datos...';
+
+            const payload = {
+                nombre: document.getElementById('reg-nombre').value,
+                telefono: document.getElementById('reg-telefono').value,
+                correo: document.getElementById('reg-correo').value,
+                password: document.getElementById('reg-password').value,
+                rol: document.getElementById('reg-rol').value,
+                placa: document.getElementById('reg-placa').value,
+                tipo_vehiculo: document.getElementById('reg-tipo').value,
+                marca_modelo: document.getElementById('reg-marca').value,
+                nombre_parqueadero: document.getElementById('reg-parq-nombre').value,
+                direccion_parqueadero: document.getElementById('reg-parq-dir').value
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/registro`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Error al registrar');
+
+                showAlert('¡Cuenta creada en MySQL! Ya puedes iniciar sesión.', false);
+                document.getElementById('form-registro').reset();
+                setTimeout(() => switchTab('login'), 1500);
+            } catch (err) {
+                showAlert(err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Registrarme en MySQL';
+            }
+        });
+
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true;
+
+            const rolSeleccionado = document.querySelector('input[name="login_rol"]:checked').value;
+            const payload = {
+                correo: document.getElementById('login-correo').value,
+                password: document.getElementById('login-password').value,
+                rol: rolSeleccionado
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Credenciales inválidas');
+
+                localStorage.setItem('parqueapp_user', JSON.stringify(data.usuario));
+                showAlert(`¡Bienvenido, ${data.usuario.nombre}! Redirigiendo...`, false);
+
+                setTimeout(() => {
+                    window.location.href = data.usuario.rol === 'CLIENTE' ? 'app.html' : 'admin.html';
+                }, 900);
+            } catch (err) {
+                showAlert(err.message, true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

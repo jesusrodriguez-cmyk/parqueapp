@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parque App - Panel Administrador | Popayán</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <nav class="bg-slate-900 text-white px-6 py-4 shadow-lg flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-building-shield text-2xl text-blue-400"></i>
+            <div>
+                <span class="font-bold text-lg">Parque App</span>
+                <span class="text-xs bg-blue-600 px-2 py-0.5 rounded-full ml-2">Administrador</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <span id="admin-name" class="text-sm font-semibold hidden sm:inline">Administrador</span>
+            <button onclick="logout()" class="bg-slate-800 hover:bg-red-600 px-3 py-2 rounded-lg text-xs font-semibold transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Cerrar Sesión
+            </button>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6 space-y-6">
+        
+        <!-- Encabezado de Estado -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h1 id="parq-title" class="text-xl font-bold text-slate-800">Panel de Control del Parqueadero</h1>
+                <p id="parq-subtitle" class="text-xs text-slate-500">Gestión de reservas y cupos en tiempo real</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="cambiarEstado('ABIERTO')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">
+                    Marcar ABIERTO
+                </button>
+                <button onclick="cambiarEstado('CERRADO')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">
+                    Marcar CERRADO
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabla de Reservas en MySQL -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-slate-800"><i class="fa-solid fa-list-check text-blue-600 mr-2"></i>Solicitudes y Reservas Registradas</h2>
+                <button onclick="cargarReservas()" class="text-xs text-blue-600 hover:underline font-semibold">
+                    <i class="fa-solid fa-rotate mr-1"></i> Actualizar
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                            <th class="py-3 px-4">Código QR</th>
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Vehículo</th>
+                            <th class="py-3 px-4">Estado</th>
+                            <th class="py-3 px-4 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-reservas" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        const user = JSON.parse(localStorage.getItem('parqueapp_user'));
+
+        if (!user || user.rol !== 'ADMIN_PARQUEADERO') {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('admin-name').textContent = user.nombre;
+        const parqId = user.parqueadero ? user.parqueadero.id_parqueadero : 1;
+        if (user.parqueadero) {
+            document.getElementById('parq-title').textContent = user.parqueadero.nombre;
+            document.getElementById('parq-subtitle').textContent = user.parqueadero.direccion;
+        }
+
+        async function cambiarEstado(estado) {
+            await fetch(`${API_URL}/parqueaderos/${parqId}/estado`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado_operativo: estado })
+            });
+            alert(`Estado del parqueadero actualizado a: ${estado}`);
+        }
+
+        async function cargarReservas() {
+            const res = await fetch(`${API_URL}/reservas`);
+            const reservas = await res.json();
+            const tbody = document.getElementById('tabla-reservas');
+
+            tbody.innerHTML = reservas.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-mono font-bold text-blue-700">${r.codigo_qr}</td>
+                    <td class="py-3 px-4">${r.cliente}</td>
+                    <td class="py-3 px-4"><span class="font-semibold">${r.placa}</span> <span class="text-xs text-slate-400">(${r.tipo_vehiculo})</span></td>
+                    <td class="py-3 px-4">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                            r.estado_reserva === 'CONFIRMADA' ? 'bg-emerald-100 text-emerald-700' :
+                            r.estado_reserva === 'PENDIENTE' ? 'bg-amber-100 text-amber-700' :
+                            'bg-slate-200 text-slate-700'
+                        }">${r.estado_reserva}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right space-x-2">
+                        ${r.estado_reserva === 'PENDIENTE' ? `
+                            <button onclick="gestionarReserva(${r.id_reserva}, 'CONFIRMADA')" class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-semibold">Aceptar</button>
+                            <button onclick="gestionarReserva(${r.id_reserva}, 'RECHAZADA')" class="bg-red-600 text-white px-3 py-1 rounded-lg text-xs font-semibold">Rechazar</button>
+                        ` : r.estado_reserva === 'CONFIRMADA' ? `
+                            <button onclick="gestionarReserva(${r.id_reserva}, 'COMPLETADA')" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-semibold">Validar Ingreso QR</button>
+                        ` : '<span class="text-xs text-slate-400">Finalizada</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function gestionarReserva(id, estado) {
+            await fetch(`${API_URL}/reservas/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado_reserva: estado })
+            });
+            cargarReservas();
+        }
+
+        function logout() {
+            localStorage.removeItem('parqueapp_user');
+            window.location.href = 'index.html';
+        }
+
+        cargarReservas();
+    </script>
+</body>
+</html>
